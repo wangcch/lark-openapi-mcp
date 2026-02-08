@@ -37,6 +37,10 @@ export enum PresetName {
    * Calendar event management tools
    */
   CALENDAR_DEFAULT = 'preset.calendar.default',
+  /**
+   * Spreadsheet read/write tools
+   */
+  SHEETS_DEFAULT = 'preset.sheets.default',
 }
 
 export const presetLightToolNames: ToolName[] = [
@@ -106,6 +110,21 @@ export const presetCalendarToolNames: ToolName[] = [
   'calendar.v4.calendar.primary',
 ];
 
+export const presetSheetsToolNames: ToolName[] = [
+  'sheets.v3.spreadsheet.create',
+  'sheets.v3.spreadsheet.get',
+  'sheets.v3.spreadsheetSheet.query',
+  'sheets.v3.spreadsheetSheet.get',
+  'sheets.v3.spreadsheetSheet.find',
+  'sheets.v3.spreadsheetSheet.replace',
+  'sheets.builtin.readRange',
+  'sheets.builtin.batchReadRanges',
+  'sheets.builtin.writeRange',
+  'sheets.builtin.batchWriteRanges',
+  'sheets.builtin.prependData',
+  'sheets.builtin.appendData',
+];
+
 export const defaultToolNames: ToolName[] = [
   ...presetImToolNames,
   ...presetBaseToolNames,
@@ -122,4 +141,5 @@ export const presetTools: Record<PresetName, ToolName[]> = {
   [PresetName.DOC_DEFAULT]: presetDocToolNames,
   [PresetName.TASK_DEFAULT]: presetTaskToolNames,
   [PresetName.CALENDAR_DEFAULT]: presetCalendarToolNames,
+  [PresetName.SHEETS_DEFAULT]: presetSheetsToolNames,
 };
