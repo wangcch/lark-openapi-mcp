@@ -21,11 +21,9 @@ export const initStreamableServer: InitTransportServerFunction = (
 
   let authHandler: LarkAuthHandler | undefined;
 
-  if (!userAccessToken && needAuthFlow) {
+  if (!userAccessToken && needAuthFlow && oauth) {
     authHandler = new LarkAuthHandler(app, options);
-    if (oauth) {
-      authHandler.setupRoutes();
-    }
+    authHandler.setupRoutes();
   }
 
   const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
