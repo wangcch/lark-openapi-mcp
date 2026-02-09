@@ -44,14 +44,13 @@ export const larkSheetsBuiltinReadRangeTool: McpTool = {
           .optional(),
         dateTimeRenderOption: z
           .enum(['FormattedString'])
-          .describe('How to render datetime. FormattedString: render datetime as string in the date format of the cell.')
+          .describe(
+            'How to render datetime. FormattedString: render datetime as string in the date format of the cell.',
+          )
           .optional(),
       })
       .optional(),
-    useUAT: z
-      .boolean()
-      .describe('Use user access token, otherwise use tenant access token')
-      .optional(),
+    useUAT: z.boolean().describe('Use user access token, otherwise use tenant access token').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -134,10 +133,7 @@ export const larkSheetsBuiltinBatchReadRangesTool: McpTool = {
         .describe('How to render datetime. FormattedString: render datetime as string.')
         .optional(),
     }),
-    useUAT: z
-      .boolean()
-      .describe('Use user access token, otherwise use tenant access token')
-      .optional(),
+    useUAT: z.boolean().describe('Use user access token, otherwise use tenant access token').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -213,9 +209,7 @@ export const larkSheetsBuiltinWriteRangeTool: McpTool = {
       valueRange: z.object({
         range: z
           .string()
-          .describe(
-            'The range to write. Format: `<sheetId>!<startCell>:<endCell>`, e.g., `sjd4we!A1:C5`.',
-          ),
+          .describe('The range to write. Format: `<sheetId>!<startCell>:<endCell>`, e.g., `sjd4we!A1:C5`.'),
         values: z
           .array(z.array(z.any()))
           .describe(
@@ -223,19 +217,32 @@ export const larkSheetsBuiltinWriteRangeTool: McpTool = {
           ),
       }),
     }),
-    useUAT: z
-      .boolean()
-      .describe('Use user access token, otherwise use tenant access token')
+    params: z
+      .object({
+        valueInputOption: z
+          .enum(['USER_ENTERED', 'RAW'])
+          .describe(
+            'How to interpret input values. USER_ENTERED: parse as if user typed (formulas calculated, dates formatted). RAW: store as plain text (default).',
+          )
+          .optional(),
+      })
       .optional(),
+    useUAT: z.boolean().describe('Use user access token, otherwise use tenant access token').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
       const { userAccessToken } = options || {};
       const { spreadsheet_token } = params.path || {};
 
+      const queryParts: string[] = [];
+      if (params.params?.valueInputOption) {
+        queryParts.push(`valueInputOption=${params.params.valueInputOption}`);
+      }
+      const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
+
       const requestOptions: any = {
         method: 'PUT',
-        url: `/open-apis/sheets/v2/spreadsheets/${spreadsheet_token}/values`,
+        url: `/open-apis/sheets/v2/spreadsheets/${spreadsheet_token}/values${queryString}`,
         data: {
           valueRange: params.data?.valueRange,
         },
@@ -290,9 +297,7 @@ export const larkSheetsBuiltinBatchWriteRangesTool: McpTool = {
       valueRanges: z
         .array(
           z.object({
-            range: z
-              .string()
-              .describe('The range to write. Format: `<sheetId>!<startCell>:<endCell>`.'),
+            range: z.string().describe('The range to write. Format: `<sheetId>!<startCell>:<endCell>`.'),
             values: z
               .array(z.array(z.any()))
               .describe('A 2D array of values to write. Each inner array represents a row.'),
@@ -300,10 +305,7 @@ export const larkSheetsBuiltinBatchWriteRangesTool: McpTool = {
         )
         .describe('Array of valueRange objects, each specifying a range and values.'),
     }),
-    useUAT: z
-      .boolean()
-      .describe('Use user access token, otherwise use tenant access token')
-      .optional(),
+    useUAT: z.boolean().describe('Use user access token, otherwise use tenant access token').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -367,20 +369,13 @@ export const larkSheetsBuiltinPrependDataTool: McpTool = {
       valueRange: z.object({
         range: z
           .string()
-          .describe(
-            'The range to prepend. Format: `<sheetId>!<startCell>:<endCell>`, e.g., `sjd4we!A1:C5`.',
-          ),
+          .describe('The range to prepend. Format: `<sheetId>!<startCell>:<endCell>`, e.g., `sjd4we!A1:C5`.'),
         values: z
           .array(z.array(z.any()))
-          .describe(
-            'A 2D array of values to prepend. Each inner array represents a row.',
-          ),
+          .describe('A 2D array of values to prepend. Each inner array represents a row.'),
       }),
     }),
-    useUAT: z
-      .boolean()
-      .describe('Use user access token, otherwise use tenant access token')
-      .optional(),
+    useUAT: z.boolean().describe('Use user access token, otherwise use tenant access token').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -444,14 +439,10 @@ export const larkSheetsBuiltinAppendDataTool: McpTool = {
       valueRange: z.object({
         range: z
           .string()
-          .describe(
-            'The range to append. Format: `<sheetId>!<startCell>:<endCell>`, e.g., `sjd4we!A1:C5`.',
-          ),
+          .describe('The range to append. Format: `<sheetId>!<startCell>:<endCell>`, e.g., `sjd4we!A1:C5`.'),
         values: z
           .array(z.array(z.any()))
-          .describe(
-            'A 2D array of values to append. Each inner array represents a row.',
-          ),
+          .describe('A 2D array of values to append. Each inner array represents a row.'),
       }),
     }),
     params: z
@@ -464,10 +455,7 @@ export const larkSheetsBuiltinAppendDataTool: McpTool = {
           .optional(),
       })
       .optional(),
-    useUAT: z
-      .boolean()
-      .describe('Use user access token, otherwise use tenant access token')
-      .optional(),
+    useUAT: z.boolean().describe('Use user access token, otherwise use tenant access token').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {

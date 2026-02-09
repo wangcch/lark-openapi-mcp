@@ -25,9 +25,7 @@ export const larkSheetsBuiltinReadRangeTool: McpTool = {
     path: z.object({
       spreadsheet_token: z
         .string()
-        .describe(
-          '电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>',
-        ),
+        .describe('电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>'),
       range: z
         .string()
         .describe(
@@ -48,10 +46,7 @@ export const larkSheetsBuiltinReadRangeTool: McpTool = {
           .optional(),
       })
       .optional(),
-    useUAT: z
-      .boolean()
-      .describe('是否使用用户身份请求，false 则使用应用身份请求')
-      .optional(),
+    useUAT: z.boolean().describe('是否使用用户身份请求，false 则使用应用身份请求').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -113,9 +108,7 @@ export const larkSheetsBuiltinBatchReadRangesTool: McpTool = {
     path: z.object({
       spreadsheet_token: z
         .string()
-        .describe(
-          '电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>',
-        ),
+        .describe('电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>'),
     }),
     params: z.object({
       ranges: z
@@ -134,10 +127,7 @@ export const larkSheetsBuiltinBatchReadRangesTool: McpTool = {
         .describe('日期时间的渲染方式。FormattedString：渲染为日期字符串。')
         .optional(),
     }),
-    useUAT: z
-      .boolean()
-      .describe('是否使用用户身份请求，false 则使用应用身份请求')
-      .optional(),
+    useUAT: z.boolean().describe('是否使用用户身份请求，false 则使用应用身份请求').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -205,17 +195,11 @@ export const larkSheetsBuiltinWriteRangeTool: McpTool = {
     path: z.object({
       spreadsheet_token: z
         .string()
-        .describe(
-          '电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>',
-        ),
+        .describe('电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>'),
     }),
     data: z.object({
       valueRange: z.object({
-        range: z
-          .string()
-          .describe(
-            '写入范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`，如 `sjd4we!A1:C5`。',
-          ),
+        range: z.string().describe('写入范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`，如 `sjd4we!A1:C5`。'),
         values: z
           .array(z.array(z.any()))
           .describe(
@@ -223,19 +207,32 @@ export const larkSheetsBuiltinWriteRangeTool: McpTool = {
           ),
       }),
     }),
-    useUAT: z
-      .boolean()
-      .describe('是否使用用户身份请求，false 则使用应用身份请求')
+    params: z
+      .object({
+        valueInputOption: z
+          .enum(['USER_ENTERED', 'RAW'])
+          .describe(
+            '如何解释输入值。USER_ENTERED：按用户输入解析（公式会计算，日期会格式化）。RAW：存储为纯文本（默认）。',
+          )
+          .optional(),
+      })
       .optional(),
+    useUAT: z.boolean().describe('是否使用用户身份请求，false 则使用应用身份请求').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
       const { userAccessToken } = options || {};
       const { spreadsheet_token } = params.path || {};
 
+      const queryParts: string[] = [];
+      if (params.params?.valueInputOption) {
+        queryParts.push(`valueInputOption=${params.params.valueInputOption}`);
+      }
+      const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
+
       const requestOptions: any = {
         method: 'PUT',
-        url: `/open-apis/sheets/v2/spreadsheets/${spreadsheet_token}/values`,
+        url: `/open-apis/sheets/v2/spreadsheets/${spreadsheet_token}/values${queryString}`,
         data: {
           valueRange: params.data?.valueRange,
         },
@@ -282,28 +279,19 @@ export const larkSheetsBuiltinBatchWriteRangesTool: McpTool = {
     path: z.object({
       spreadsheet_token: z
         .string()
-        .describe(
-          '电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>',
-        ),
+        .describe('电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>'),
     }),
     data: z.object({
       valueRanges: z
         .array(
           z.object({
-            range: z
-              .string()
-              .describe('写入范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`。'),
-            values: z
-              .array(z.array(z.any()))
-              .describe('写入的二维数组数据。每个内层数组代表一行数据。'),
+            range: z.string().describe('写入范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`。'),
+            values: z.array(z.array(z.any())).describe('写入的二维数组数据。每个内层数组代表一行数据。'),
           }),
         )
         .describe('valueRange 对象数组，每个对象指定一个范围和要写入的数据。'),
     }),
-    useUAT: z
-      .boolean()
-      .describe('是否使用用户身份请求，false 则使用应用身份请求')
-      .optional(),
+    useUAT: z.boolean().describe('是否使用用户身份请求，false 则使用应用身份请求').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -359,28 +347,15 @@ export const larkSheetsBuiltinPrependDataTool: McpTool = {
     path: z.object({
       spreadsheet_token: z
         .string()
-        .describe(
-          '电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>',
-        ),
+        .describe('电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>'),
     }),
     data: z.object({
       valueRange: z.object({
-        range: z
-          .string()
-          .describe(
-            '前插范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`，如 `sjd4we!A1:C5`。',
-          ),
-        values: z
-          .array(z.array(z.any()))
-          .describe(
-            '要前插的二维数组数据。每个内层数组代表一行数据。',
-          ),
+        range: z.string().describe('前插范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`，如 `sjd4we!A1:C5`。'),
+        values: z.array(z.array(z.any())).describe('要前插的二维数组数据。每个内层数组代表一行数据。'),
       }),
     }),
-    useUAT: z
-      .boolean()
-      .describe('是否使用用户身份请求，false 则使用应用身份请求')
-      .optional(),
+    useUAT: z.boolean().describe('是否使用用户身份请求，false 则使用应用身份请求').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
@@ -436,22 +411,12 @@ export const larkSheetsBuiltinAppendDataTool: McpTool = {
     path: z.object({
       spreadsheet_token: z
         .string()
-        .describe(
-          '电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>',
-        ),
+        .describe('电子表格的 token。可以从电子表格 URL 中获取：https://sample.feishu.cn/sheets/<spreadsheet_token>'),
     }),
     data: z.object({
       valueRange: z.object({
-        range: z
-          .string()
-          .describe(
-            '追加范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`，如 `sjd4we!A1:C5`。',
-          ),
-        values: z
-          .array(z.array(z.any()))
-          .describe(
-            '要追加的二维数组数据。每个内层数组代表一行数据。',
-          ),
+        range: z.string().describe('追加范围。格式为 `<sheetId>!<起始单元格>:<结束单元格>`，如 `sjd4we!A1:C5`。'),
+        values: z.array(z.array(z.any())).describe('要追加的二维数组数据。每个内层数组代表一行数据。'),
       }),
     }),
     params: z
@@ -464,10 +429,7 @@ export const larkSheetsBuiltinAppendDataTool: McpTool = {
           .optional(),
       })
       .optional(),
-    useUAT: z
-      .boolean()
-      .describe('是否使用用户身份请求，false 则使用应用身份请求')
-      .optional(),
+    useUAT: z.boolean().describe('是否使用用户身份请求，false 则使用应用身份请求').optional(),
   },
   customHandler: async (client, params, options): Promise<any> => {
     try {
